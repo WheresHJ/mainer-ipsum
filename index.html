@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dynamic Lorem Ipsum Generator</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      max-width: 800px;
+      margin: auto;
+      padding: 2rem;
+      line-height: 1.6;
+    }
+    h1 {
+      text-align: center;
+    }
+    textarea {
+      width: 100%;
+      height: 300px;
+      margin-top: 1rem;
+      font-family: serif;
+      font-size: 1rem;
+    }
+    .controls {
+      margin: 1rem 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      align-items: center;
+    }
+    button {
+      padding: 0.5rem 1rem;
+    }
+    select, input[type=number] {
+      padding: 0.3rem;
+    }
+  </style>
+</head>
+<body>
+  <h1>Mainer Ipsum</h1>
+
+  <div class="controls">
+    <label for="type">Generate:</label>
+    <select id="type">
+      <option value="paragraphs">Paragraphs</option>
+      <option value="sentences">Sentences</option>
+      <option value="words">Words</option>
+    </select>
+
+    <label for="amount">Amount:</label>
+    <input type="number" id="amount" min="1" max="100" value="3" />
+
+    <button onclick="generateLorem()">Generate</button>
+  </div>
+
+  <textarea id="output" readonly></textarea>
+
+  <!-- Load the word list first -->
+  <script src="wordlist.js"></script>
+
+  <!-- Main app logic -->
+  <script>
+    function getRandomInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function capitalize(str) {
+      return str.charAt(0).toUpperCase() + str.slice(1);
+    }
+
+    function generateWord() {
+      const word = customWords[getRandomInt(0, customWords.length - 1)];
+      return word.toLowerCase();
+    }
+
+    function generateSentence() {
+      const wordCount = getRandomInt(6, 15);
+      const words = Array.from({ length: wordCount }, generateWord);
+      return capitalize(words.join(" ")) + ".";
+    }
+
+    function generateParagraph() {
+      const sentenceCount = getRandomInt(3, 6);
+      return Array.from({ length: sentenceCount }, generateSentence).join(" ");
+    }
+
+    function generateLorem() {
+      const type = document.getElementById("type").value;
+      const amount = parseInt(document.getElementById("amount").value);
+      let output = "";
+
+      if (type === "words") {
+        const words = Array.from({ length: amount }, generateWord);
+        output = capitalize(words.join(" ")) + ".";
+      } else if (type === "sentences") {
+        const sentences = Array.from({ length: amount }, generateSentence);
+        output = sentences.join(" ");
+      } else if (type === "paragraphs") {
+        const paragraphs = Array.from({ length: amount }, generateParagraph);
+        output = paragraphs.join("\n\n");
+      }
+
+      document.getElementById("output").value = output;
+    }
+
+    // Initial generation
+    window.onload = generateLorem;
+  </script>
+</body>
+</html>
